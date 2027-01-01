@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SWoC Readiness Checklist</title>
+  <style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, sans-serif; color: #182923; background: #eff5ee; }
+    body { margin: 0; }
+    main { max-width: 680px; margin: 0 auto; padding: clamp(24px, 7vw, 80px) 20px; }
+    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.09; letter-spacing: -.045em; margin: 0; }
+    h2 { font-size: 1.1rem; margin: 0 0 12px; }
+    p { margin: 0; }
+    header p { margin-top: 12px; color: #43584c; }
+    section { background: #fff; border: 1px solid #cddbd0; border-radius: 16px; padding: 20px; margin-top: 18px; }
+    .status { background: #163d32; color: #fff; border-color: #163d32; }
+    .status h2 { color: #bfe7cb; margin-bottom: 6px; }
+    #next { font-weight: 650; }
+    #count { margin-top: 8px; font-size: .9rem; }
+    ul { margin: 0; padding: 0; list-style: none; }
+    li + li { border-top: 1px solid #e3eae3; }
+    li { padding: 11px 0; }
+    li:last-child { padding-bottom: 0; }
+    label { display: flex; align-items: baseline; gap: 10px; font-weight: 600; cursor: pointer; }
+    input { width: 1rem; height: 1rem; flex: none; margin: 0; accent-color: #185641; }
+    li p { margin: 3px 0 0 26px; font-size: .9rem; color: #43584c; }
+    a { color: #175641; text-underline-offset: 3px; }
+    :focus-visible { outline: 3px solid #8b490b; outline-offset: 3px; }
+    footer { margin-top: 14px; font-size: .85rem; color: #43584c; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>SWoC readiness checklist</h1>
+      <p>Track what you’ve verified and find the next step before starting a contribution.</p>
+    </header>
+
+    <section class="status" aria-labelledby="next-heading">
+      <h2 id="next-heading">Next step</h2>
+      <div role="status">
+        <p id="next">Verify your registration on the official SWoC site.</p>
+        <p id="count">0 of 5 checks complete</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="onboarding-heading">
+      <h2 id="onboarding-heading">Onboarding</h2>
+      <ul>
+        <li>
+          <label><input type="checkbox" id="registration"> I verified my contributor registration</label>
+          <p><a href="https://www.swoc.in/check">Check registration</a> and confirm the GitHub account matches yours.</p>
+        </li>
+        <li>
+          <label><input type="checkbox" id="codex"> I submitted my Codex onboarding challenge</label>
+          <p><a href="https://forms.gle/22ybsAejwzVDzv6n9">Open the challenge form</a>.</p>
+        </li>
+        <li>
+          <label><input type="checkbox" id="olake"> I explored and starred OLake</label>
+          <p><a href="https://github.com/datazip-inc/olake-go">Read the README, browse the open issues, and star OLake on GitHub</a>.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="issue-heading">
+      <h2 id="issue-heading">Issue selection</h2>
+      <ul>
+        <li>
+          <label><input type="checkbox" id="project"> I verified the project and checked the issue</label>
+          <p>Find the repository in the <a href="https://www.swoc.in/projects">official directory</a>. Check the issue’s status and the project’s contribution rules.</p>
+        </li>
+        <li>
+          <label><input type="checkbox" id="assignment"> I met the project’s claim or assignment requirements</label>
+          <p>If the project requires assignment, wait for confirmation before editing.</p>
+        </li>
+      </ul>
+    </section>
+
+    <footer id="storage-note">This checklist records your own checks in this browser. It does not verify eligibility with SWoC.</footer>
+  </main>
+
+  <script>
+    const steps = [
+      ['registration', 'Verify your registration on the official SWoC site.'],
+      ['codex', 'Finish and submit the Codex onboarding challenge.'],
+      ['olake', 'Explore OLake and star its GitHub repository.'],
+      ['project', 'Check the project directory, issue status, and contribution guide.'],
+      ['assignment', 'Follow the project’s rules for claiming the issue.'],
+    ];
+    const storageKey = 'swoc-readiness-v1';
+    const checkboxes = steps.map(([id]) => document.getElementById(id));
+    const storageNote = document.getElementById('storage-note');
+    const fallbackNote = 'This checklist records your own checks for this visit. Browser storage is unavailable.';
+
+    function render() {
+      const nextIndex = checkboxes.findIndex((checkbox) => !checkbox.checked);
+      document.getElementById('next').textContent = nextIndex === -1
+        ? 'Your checklist is complete. Start with the project’s setup and tests.'
+        : steps[nextIndex][1];
+      const completed = checkboxes.filter((checkbox) => checkbox.checked).length;
+      document.getElementById('count').textContent = `${completed} of ${steps.length} checks complete`;
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+      if (Array.isArray(saved)) {
+        for (const checkbox of checkboxes) {
+          checkbox.checked = saved.includes(checkbox.id);
+        }
+      }
+    } catch {
+      storageNote.textContent = fallbackNote;
+    }
+
+    for (const checkbox of checkboxes) {
+      checkbox.addEventListener('change', () => {
+        render();
+        try {
+          const completed = checkboxes.filter((item) => item.checked).map((item) => item.id);
+          localStorage.setItem(storageKey, JSON.stringify(completed));
+        } catch {
+          storageNote.textContent = fallbackNote;
+        }
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
